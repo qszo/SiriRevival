@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>entry</key>
+	<dict>
+		<key>cell</key><string>PSLinkCell</string>
+		<key>label</key><string>Sirix</string>
+	</dict>
+	<key>title</key><string>Sirix</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>Assistant</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>Enabled</string>
+			<key>key</key><string>enabled</string>
+			<key>default</key><true/>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>PostNotification</key><string>com.sirix.tweak/prefschanged</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>Speak replies</string>
+			<key>key</key><string>speak</string>
+			<key>default</key><true/>
+			<key>defaults</key><string>com.sirix.tweak</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>Connection</string>
+			<key>footerText</key><string>Relay: the phone talks to your Sirix relay over HTTP. Direct: the phone calls the API itself over HTTPS (needs TLSFix and the modern root bundle).</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string>
+			<key>label</key><string>Mode</string>
+			<key>key</key><string>mode</string>
+			<key>default</key><string>relay</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>detail</key><string>PSListItemsController</string>
+			<key>validValues</key><array><string>relay</string><string>direct</string></array>
+			<key>validTitles</key><array><string>Relay</string><string>Direct</string></array>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>Relay mode</string>
+			<key>footerText</key><string>Address of your Sirix relay, e.g. http://192.168.1.10:8787 and the shared token you set on it.</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>URL</string>
+			<key>key</key><string>relayURL</string>
+			<key>default</key><string>http://192.168.1.10:8787</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>Token</string>
+			<key>key</key><string>token</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>Direct mode</string>
+			<key>footerText</key><string>The key is stored in plain text on this device. Use a key with a low spending limit.</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>API base</string>
+			<key>key</key><string>apiBase</string>
+			<key>default</key><string>https://api.openai.com/v1</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>API key</string>
+			<key>key</key><string>apiKey</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>Chat model</string>
+			<key>key</key><string>llmModel</string>
+			<key>default</key><string>gpt-4o-mini</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>Speech model</string>
+			<key>key</key><string>sttModel</string>
+			<key>default</key><string>whisper-1</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>Voice model</string>
+			<key>key</key><string>ttsModel</string>
+			<key>default</key><string>tts-1</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSEditTextCell</string>
+			<key>label</key><string>Voice</string>
+			<key>key</key><string>ttsVoice</string>
+			<key>default</key><string>alloy</string>
+			<key>defaults</key><string>com.sirix.tweak</string>
+			<key>autoCapsType</key><string>None</string>
+			<key>autoCorrectionType</key><string>No</string>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,10 @@
+Package: com.sirix.tweak
+Name: Sirix
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Revives the home-button assistant on iOS 6/7 with a voice assistant backed by your own LLM relay.
+Maintainer: you
+Author: you
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 8.0)
+Suggests: preferenceloader
