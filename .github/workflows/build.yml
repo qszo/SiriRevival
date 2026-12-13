@@ -1,12 +1,12 @@
 name: Build
-
+ 
 on:
   push:
     branches: [main, master]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
-
+ 
 jobs:
   relay-tests:
     runs-on: ubuntu-latest
@@ -17,12 +17,12 @@ jobs:
           python-version: "3.12"
       - run: pip install -r relay/requirements.txt
       - run: python relay/test_relay.py
-
+ 
   deb:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-
+ 
       # Manual Theos install: the official installer's apt step breaks on newer Ubuntu
       # (it asks for a package called libxml2 that was renamed).
       - name: Install Theos and the iOS toolchain
@@ -36,7 +36,7 @@ jobs:
             | tar -xJ -C "$HOME/theos/toolchain/"
           test -x "$HOME/theos/toolchain/linux/iphone/bin/clang"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
-
+ 
       # iOS 9.3 is the oldest SDK in theos/sdks that still links armv7.
       # The deployment target in the Makefile (6.0) is what makes it run on iOS 6/7.
       - name: Add iPhoneOS 9.3 SDK
@@ -47,25 +47,42 @@ jobs:
             git -C "$RUNNER_TEMP/sdks" sparse-checkout set iPhoneOS9.3.sdk
             cp -R "$RUNNER_TEMP/sdks/iPhoneOS9.3.sdk" "$HOME/theos/sdks/"
           fi
+          # The 9.3 SDK's libSystem re-exports liblaunch, but no stub for it ships in the SDK,
+          # which makes the linker stop. An empty stub is enough.
+          cat > "$HOME/theos/sdks/iPhoneOS9.3.sdk/usr/lib/system/liblaunch.tbd" <<'TBD'
+          ---
+          archs:                 [ armv7, armv7s, arm64 ]
+          platform:              ios
+          install-name:          /usr/lib/system/liblaunch.dylib
+          current-version:       1
+          compatibility-version: 1
+          exports:
+            - archs:              [ armv7, armv7s, arm64 ]
+              symbols:            [ ]
+          ...
+          TBD
           ls "$HOME/theos/sdks"
-
+ 
       - name: Build deb
         working-directory: tweak
         run: make package FINALPACKAGE=1
-
+ 
       - name: Check the binary targets iOS 6
         run: |
-          f=$(find tweak/.theos/obj -name 'Sirix.dylib' | head -1)
-          echo "$f"; file "$f" || true
-          $HOME/theos/toolchain/linux/iphone/bin/otool -l "$f" 2>/dev/null | grep -A3 LC_VERSION_MIN || true
-
+          f=$(find tweak/.theos -name 'Sirix.dylib' | head -1)
+          echo "$f"
+          T=$HOME/theos/toolchain/linux/iphone/bin
+          "$T/lipo" -info "$f"
+          "$T/otool" -l "$f" | grep -A3 LC_VERSION_MIN
+ 
       - uses: actions/upload-artifact@v4
         with:
           name: sirix-deb
           path: tweak/packages/*.deb
-
+ 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: tweak/packages/*.deb
+ 
