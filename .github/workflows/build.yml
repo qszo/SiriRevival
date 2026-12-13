@@ -9,7 +9,7 @@ on:
 
 jobs:
   relay-tests:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,15 +19,22 @@ jobs:
       - run: python relay/test_relay.py
 
   deb:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Theos (toolchain included)
+      # Manual Theos install: the official installer's apt step breaks on newer Ubuntu
+      # (it asks for a package called libxml2 that was renamed).
+      - name: Install Theos and the iOS toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y bash curl sudo git build-essential fakeroot rsync perl xz-utils
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          sudo apt-get install -y build-essential fakeroot rsync curl perl zip git xz-utils libtinfo6
+          sudo apt-get install -y libxml2 || sudo apt-get install -y libxml2-16 || true
+          git clone --recursive --depth 1 https://github.com/theos/theos "$HOME/theos"
+          mkdir -p "$HOME/theos/toolchain"
+          curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz \
+            | tar -xJ -C "$HOME/theos/toolchain/"
+          test -x "$HOME/theos/toolchain/linux/iphone/bin/clang"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
       # iOS 9.3 is the oldest SDK in theos/sdks that still links armv7.
