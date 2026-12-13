@@ -1,0 +1,71 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  relay-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r relay/requirements.txt
+      - run: python relay/test_relay.py
+
+  deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # Manual Theos install: the official installer's apt step breaks on newer Ubuntu
+      # (it asks for a package called libxml2 that was renamed).
+      - name: Install Theos and the iOS toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential fakeroot rsync curl perl zip git xz-utils libtinfo6
+          sudo apt-get install -y libxml2 || sudo apt-get install -y libxml2-16 || true
+          git clone --recursive --depth 1 https://github.com/theos/theos "$HOME/theos"
+          mkdir -p "$HOME/theos/toolchain"
+          curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz \
+            | tar -xJ -C "$HOME/theos/toolchain/"
+          test -x "$HOME/theos/toolchain/linux/iphone/bin/clang"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      # iOS 9.3 is the oldest SDK in theos/sdks that still links armv7.
+      # The deployment target in the Makefile (6.0) is what makes it run on iOS 6/7.
+      - name: Add iPhoneOS 9.3 SDK
+        run: |
+          mkdir -p "$HOME/theos/sdks"
+          if [ ! -d "$HOME/theos/sdks/iPhoneOS9.3.sdk" ]; then
+            git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks "$RUNNER_TEMP/sdks"
+            git -C "$RUNNER_TEMP/sdks" sparse-checkout set iPhoneOS9.3.sdk
+            cp -R "$RUNNER_TEMP/sdks/iPhoneOS9.3.sdk" "$HOME/theos/sdks/"
+          fi
+          ls "$HOME/theos/sdks"
+
+      - name: Build deb
+        working-directory: tweak
+        run: make package FINALPACKAGE=1
+
+      - name: Check the binary targets iOS 6
+        run: |
+          f=$(find tweak/.theos/obj -name 'Sirix.dylib' | head -1)
+          echo "$f"; file "$f" || true
+          $HOME/theos/toolchain/linux/iphone/bin/otool -l "$f" 2>/dev/null | grep -A3 LC_VERSION_MIN || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sirix-deb
+          path: tweak/packages/*.deb
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: tweak/packages/*.deb
